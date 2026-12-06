@@ -1,4 +1,4 @@
-# WanderLust - Airbnb Clone
+# VADISI TARUN - Airbnb Clone
 
 A full-stack web application for listing and booking vacation rentals, built with Node.js, Express, MongoDB, and EJS templating.
 
