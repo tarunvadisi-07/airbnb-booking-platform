@@ -1,24 +1,34 @@
+
+require("dotenv").config({ path: require("path").resolve(__dirname, "../.env") });
+
 const mongoose = require("mongoose");
-let initData = require("./data.js");
+const initData = require("./data.js");
 const Listing = require("../models/listing.js");
 
-//const mongo_url = "mongodb://127.0.0.1:27017/wanderlust";
-const db_url = "mongodb+srv://bakchodi961:D2U32e95b4kxY0Xx@cluster0.0zvvaqr.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0";
-
-main().then(() => console.log("Connected to DB")).catch((err) => console.log(err));
+const db_url = process.env.ATLASDB_URL;
+const ownerId = "6b156aef567092718d3edf86";
 
 async function main() {
     await mongoose.connect(db_url);
-}
+    console.log("Connected to DB");
 
-const initDB = async () => {
-    await Listing.deleteMany({});
-    initData = initData.map((obj) => ({
+    const listings = initData.map((obj) => ({
         ...obj,
-        owner: "68c874510799fafecec7e97c"
+        owner: ownerId
     }));
-    await Listing.insertMany(initData);
-    console.log("data was initialized");
+
+    const existingListings = await Listing.countDocuments();
+
+    if (existingListings === 0) {
+        await Listing.insertMany(listings);
+        console.log("Sample listings added successfully!");
+    } else {
+        console.log("Listings already exist. Skipping initialization.");
+    }
 }
 
-initDB();
+main()
+    .catch((err) => console.log(err))
+    .finally(async () => {
+        await mongoose.connection.close();
+    });

@@ -17,15 +17,13 @@ const User = require("./models/user.js");
 const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
-const { error } = require("console");
+
 
 const db_url = process.env.ATLASDB_URL;
-
-main().then(() => console.log("Connected to DB")).catch((err) => console.log(err));
-
 async function main() {
     await mongoose.connect(db_url);
 }
+
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -50,7 +48,7 @@ const sessionOptions = {
     store,
     secret: process.env.SECRET,
     resave: false,
-    saveUninitialized: true,
+    saveUninitialized: false,
     cookie: {
         expires: Date.now() + 7 * 24 * 60 * 60 * 1000,
         maxAge: 7 * 24 * 60 * 60 * 1000,
@@ -58,7 +56,7 @@ const sessionOptions = {
     }
 };
 
-
+app.set("trust proxy", 1);
 app.use(session(sessionOptions));
 app.use(flash());
 
@@ -78,9 +76,20 @@ app.use((req, res, next) => {
 });
 
 //Listening on port
-app.listen(8080, () => {
-    console.log("Listening on port 8080");
-});
+// Listening on port
+const PORT = process.env.PORT || 8080;
+
+main()
+    .then(() => {
+        console.log("Connected to DB");
+
+        app.listen(PORT, () => {
+            console.log(`Server running on port ${PORT}`);
+        });
+    })
+    .catch((err) => {
+        console.error("Database connection failed:", err);
+    });
 
 app.get("/", (req,res) => {
     res.redirect("/listings");
