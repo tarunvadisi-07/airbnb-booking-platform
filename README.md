@@ -2,6 +2,10 @@
 
 A full-stack web application for listing and booking vacation rentals, built with Node.js, Express, MongoDB, and EJS templating.
 
+## Live Demo
+
+Explore the deployed application: https://airbnb-booking-platform.onrender.com/listings
+
 ## Features
 
 - **User Authentication:** Sign up, login, and logout using Passport.js.
